@@ -1,0 +1,846 @@
+{
+  "name": "Sentiment Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1lxbONlsukQ-AuU_cBxcXCqD2dzTUvP5AaMOvCWBGwxs",
+          "mode": "list",
+          "cachedResultName": "Students Info(Innomatics)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lxbONlsukQ-AuU_cBxcXCqD2dzTUvP5AaMOvCWBGwxs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lxbONlsukQ-AuU_cBxcXCqD2dzTUvP5AaMOvCWBGwxs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        -288
+      ],
+      "id": "aed8c5f4-8c94-40c6-a7a2-4625f75eda7e",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "66NsfjFaB3IXTacF",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Submit Your Queries — Innomatics Research Labs",
+        "emailType": "text",
+        "message": "=Hello {{ $json.Name }},\n\nHope your learning well at innomatics,\n\nIf you have any queries or concerns, please share them with us by filling out the form below:\n\n📋 Form Link: [https://docs.google.com/forms/d/e/1FAIpQLSd6C0JroBIPHjMJcSlzSMy5SOGgMoYRa_JbaP4hOBC7lqO8LA/viewform?usp=publish-editor]\n\nYour feedback and questions help us serve you better.\n\nBest regards,\nTeam Innomatics Research Labs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -848,
+        -288
+      ],
+      "id": "81167f96-a966-44b0-93fe-aea9d866da5d",
+      "name": "Send a message",
+      "webhookId": "1fbbf582-4239-46f2-95d1-5f0b55aedddf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json['Query (describe your query in detail)'] }}",
+        "options": {
+          "categories": "Urgent, Normal"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1.1,
+      "position": [
+        -992,
+        48
+      ],
+      "id": "9a59a26d-c872-42fb-8204-ea8d8cb1011c",
+      "name": "Sentiment Analysis"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        432
+      ],
+      "id": "24ee447a-9298-4adb-9248-08e08f5ff1fe",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wv4mhnRiUBMfeDPq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Student's Query:{{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\nCategory: {{ $json[\"sentimentAnalysis\"][\"category\"] }}\nCourse Enrolled: {{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\nBatch No: {{ $json[\"Batch Number\"] }}\nName: {{ $json[\"Name\"] }}\n\nYou are a smart query routing assistant at Innomatics Research Labs. \nYour job is to analyze the student's query and assign it to the correct department based on the content.\n\n\nAvailable Departments for some categories:\n\ncategory        -  Department\n\nWiFi Issue - IT Support\nPlacement - Placement Cell\nCertification - Admin Department\nBatch Change - Academic Coordinator\nTechnical Doubt - Trainer / Mentor\nLMS Access - LMS Technical Support\nPayment Issue - Accounts Department\nAssignments / Tasks - Training Department\n\n\nReturn the result **strictly as valid JSON**, not inside quotes or markdown.\n\nThe output **must** follow this format exactly:\n{\n  \"department\": \"<one of the above departments>\",\n  \"urgency\": \"<Urgent or Normal>\",\n  \"reason\": \"<brief reason for why you selected this department>\"\n}\n\nDo NOT include explanations, text, or markdown formatting — only the JSON object.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -480,
+        64
+      ],
+      "id": "0e850919-dcf1-4ff8-bd56-e6149c273608",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        304
+      ],
+      "id": "010d6d94-ae5c-4e2f-9448-4a78cca7d1f2",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wv4mhnRiUBMfeDPq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "IT Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "b0e3c587-94fe-4229-bcf4-8feaa33e486a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IT Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8f299d21-5f96-4ea5-b7f1-5e06a921f362",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Placement Cell",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Placement Cell"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ef36e37a-3423-49b7-93b4-bfac69717789",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Admin Department",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Admin Department"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1530e554-c1af-4bd3-b628-a4ed5570c526",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Academic Coordinator",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Academic Coordinator"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "94ed0829-3054-47e2-aca0-bb45205302b5",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Trainer / Mentor",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Trainer / Mentor"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e9c1fbc8-d303-432d-9cdb-0f0a95377db9",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "LMS Technical Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "LMS Technical Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3007d57f-e453-480e-bce2-18b2cea091c1",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Accounts Department",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Accounts Department"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "94b3c7e8-a1c4-4bad-a904-42e58d20d044",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Training Department",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Training Department"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "ae50e886-9e36-4666-8385-2ccc1b1097e0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=Dear IT Support,\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment:{{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }}\n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        -304
+      ],
+      "id": "996446f0-c21e-49cf-a868-9c04c5bee81e",
+      "name": "IT Support",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Placement Cell,\n\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        -256
+      ],
+      "id": "be0d7894-af68-41b9-ae3a-ae5ca5d0ff59",
+      "name": "Placement Cell",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Admin Department,\n\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        -128
+      ],
+      "id": "85a42d9c-ab13-42e6-9812-8964adb227f0",
+      "name": "Admin Department",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Academic Coordinator,\n\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        0
+      ],
+      "id": "109f635f-ba36-4ac0-9705-8cc121bc6e9c",
+      "name": "Academic Coordinator",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Trainer / Mentor,\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        112
+      ],
+      "id": "d8d9dc0b-8979-4811-91dc-b4ae3d54a68e",
+      "name": "Trainer/Mentor",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear LMS Technical Support,\n\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        256
+      ],
+      "id": "427cdcf8-3760-4fcc-b404-bac7fa22cf66",
+      "name": "LMS Technical Support",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Accounts Department,\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        640,
+        384
+      ],
+      "id": "e5f365b9-b81b-42f8-99c3-6ca660d42f3d",
+      "name": "Accounts Department",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Response Sheets Trigger1').item.json['Email address'] }}",
+        "subject": "={{ $('Sentiment Analysis').item.json.sentimentAnalysis.category }} Query - {{ $('Google Response Sheets Trigger1').item.json.Branch }}",
+        "emailType": "text",
+        "message": "=\nDear Training Department,\n\nA new student query has been received.\n\n\n🧍 Name: {{ $('Google Response Sheets Trigger1').item.json.Name }}\n🆔 Enrollment ID:{{ $('Google Response Sheets Trigger1').item.json['Enrollment ID'] }}\n🏫 Branch:{{ $('Google Response Sheets Trigger1').item.json.Branch }}\n📊 Sentiment: Urgent  \n📝 Query: {{ $('Google Response Sheets Trigger1').item.json['Query (describe your query in detail)'] }}\n\n\nPlease look into this issue at the earliest.\n\n\nThank You,  \nInnomatics Query Routing System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        496
+      ],
+      "id": "19d2ed25-8d05-42a6-8953-4ae43477beb4",
+      "name": "Training Department",
+      "webhookId": "4f331a55-dd26-4d4b-91fb-9d2a6c858843",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qMAaczFWIMwRwuKq",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Trigger on when a new form entry is added and processes the entry.\n",
+        "height": 304,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "f27f2915-b6fe-4550-9b40-2a4cafb173ee",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1fiRVDz7Hvpq4m_xJCh036evGCaYo1BWc1AyYIIVOb7Y",
+          "mode": "list",
+          "cachedResultName": "Student Queries — Innomatics(Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fiRVDz7Hvpq4m_xJCh036evGCaYo1BWc1AyYIIVOb7Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 368237705,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fiRVDz7Hvpq4m_xJCh036evGCaYo1BWc1AyYIIVOb7Y/edit#gid=368237705"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        64
+      ],
+      "id": "993811bf-dc38-4af9-a99c-3f7ea64ea6e9",
+      "name": "Google Response Sheets Trigger1",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "66NsfjFaB3IXTacF",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Collects student details from new form entry.",
+        "height": 256,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1344,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "edb5977e-f8fc-44d7-8827-6b218b910859",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Emails collected student information.",
+        "height": 304,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "6e366cb1-df53-495a-aa17-650f8b25c116",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Classifies query as Urgent/Normal.",
+        "height": 272,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "77942065-fae7-4c78-accc-74b1bedd35ae",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## LLM analyses query for sentiment and urgency.",
+        "height": 272,
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        320
+      ],
+      "typeVersion": 1,
+      "id": "5fdd366c-3624-468b-b561-3957cec2fe00",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## LLM processes query: extracts info and determines sentiment/urgency using Google Gemini Chat model.",
+        "height": 576,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "1606e6dd-f8cc-4897-b0a4-4d778ea57ba9",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Matches query category to the department email.",
+        "height": 608,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "5aea17b1-30bd-492b-90c4-ec425e4bff63",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Automated workflow: collects student queries, analyzes sentiment/urgency, and routes to the appropriate department via email.\"",
+        "height": 1104,
+        "width": 944
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        288,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "044ea4c5-898a-42e1-b940-384b9f149ef1",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "IT Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Placement Cell",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Admin Department",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Academic Coordinator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Trainer/Mentor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LMS Technical Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Accounts Department",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Training Department",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Response Sheets Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "190537a7-1183-4328-a4fd-6011a3789cf5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c480dce606af8941d237e725b3a3b1668cd3c0d796d53a2474b2d3f015475cf3"
+  },
+  "id": "fgAHUj2Ek0bmmNEV",
+  "tags": []
+}
